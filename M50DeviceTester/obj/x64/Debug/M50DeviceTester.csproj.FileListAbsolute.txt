@@ -1,0 +1,5 @@
+C:\Users\ankit\Downloads\Sample_M50 3\M50DeviceTester\bin\Debug\M50DeviceTester.exe
+C:\Users\ankit\Downloads\Sample_M50 3\M50DeviceTester\bin\Debug\M50DeviceTester.pdb
+C:\Users\ankit\Downloads\Sample_M50 3\M50DeviceTester\obj\x64\Debug\M50DeviceTester.csprojResolveAssemblyReference.cache
+C:\Users\ankit\Downloads\Sample_M50 3\M50DeviceTester\obj\x64\Debug\M50DeviceTester.exe
+C:\Users\ankit\Downloads\Sample_M50 3\M50DeviceTester\obj\x64\Debug\M50DeviceTester.pdb

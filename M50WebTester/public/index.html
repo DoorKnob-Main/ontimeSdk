@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M50 Biometric SDK & Port 5005 Diagnostic Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --card-bg: rgba(18, 26, 43, 0.75);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-purple: #8b5cf6;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 22px;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .brand-title h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-title p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .status-pills {
+            display: flex;
+            gap: 12px;
+        }
+
+        .pill {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .dot.active {
+            background: var(--accent-emerald);
+            box-shadow: 0 0 10px var(--accent-emerald);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+        .btn-cyan { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+        .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); }
+        .btn-purple { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+        .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .btn-rose { background: linear-gradient(135deg, #e11d48, #f43f5e); }
+
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 26px;
+            font-weight: 800;
+            margin-top: 4px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-lbl {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .code-block {
+            background: #060911;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #38bdf8;
+            max-height: 220px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-fp { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-face { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .badge-card { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
+        .badge-pwd { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 12px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--text-primary);
+            border: 1px solid var(--accent-blue);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .btn-page {
+            padding: 6px 12px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-page:hover:not(:disabled) {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        .btn-page:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        @keyframes pulse-cyan {
+            0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.6); }
+            70% { box-shadow: 0 0 0 10px rgba(6, 182, 212, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
+        }
+
+        .live-pulse {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #06b6d4;
+            animation: pulse-cyan 1.5s infinite;
+        }
+
+        #livePunchToast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(18, 26, 43, 0.95);
+            border: 1px solid var(--accent-cyan);
+            box-shadow: 0 10px 30px rgba(6, 182, 212, 0.35);
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 9999;
+            backdrop-filter: blur(16px);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #livePunchToast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .device-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 18px;
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .device-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .device-card.active-device {
+            border: 2px solid var(--accent-cyan);
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        .device-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .device-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .device-location {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .device-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin: 12px 0;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            width: 92%;
+            max-width: 520px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            transform: scale(0.95);
+            transition: all 0.2s ease;
+        }
+
+        .modal-overlay.open .modal-card {
+            transform: scale(1);
+        }
+
+        .badge-online { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-offline { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <div class="brand-icon">M50</div>
+                <div class="brand-title">
+                    <h1>Biometric SDK & Facility Manager</h1>
+                    <p>Multi-Device Port 5005 Manager, CSV Import & Live Push Logs</p>
+                </div>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.05); padding: 6px 12px; border-radius: 14px; border: 1px solid var(--card-border);">
+                    <span style="font-size: 12px; font-weight: 700; color: var(--accent-cyan);">🏢 Active Machine:</span>
+                    <select id="deviceSelector" class="form-control" style="width: auto; max-width: 220px; padding: 4px 8px; font-size: 12px; font-weight: 600; background: rgba(0,0,0,0.5);" onchange="onDeviceSelectChange(this.value)">
+                        <option value="">Loading machines...</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="padding: 8px 14px; font-size: 12px;" onclick="openAddDeviceModal()">➕ Add Machine</button>
+                <div class="status-pills">
+                    <div class="pill">
+                        <div id="sdkDot" class="dot active"></div>
+                        <span>SDK Ready</span>
+                    </div>
+                    <div class="pill">
+                        <div id="listenerDot" class="dot"></div>
+                        <span id="listenerStatusTxt">Port 5005 Push Server Inactive</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid">
+            <!-- Left Side: Connection Configuration & Add User -->
+            <div>
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header">
+                        <span>⚙️</span> Device Parameters
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Machine IP Address</label>
+                        <input type="text" id="inpIp" class="form-control" value="192.168.1.33" placeholder="e.g. 192.168.1.33">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Port (Default 5005)</label>
+                            <input type="number" id="inpPort" class="form-control" value="5005">
+                        </div>
+                        <div class="form-group">
+                            <label>Comm Password</label>
+                            <input type="number" id="inpPassword" class="form-control" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Machine ID Number</label>
+                        <input type="number" id="inpMachineNo" class="form-control" value="1">
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px solid var(--card-border); margin: 16px 0;">
+
+                    <div class="card-header" style="margin-bottom: 10px;">
+                        <span>📡</span> Port 5005 Push Server
+                    </div>
+                    <div class="form-row">
+                        <button class="btn btn-emerald" onclick="togglePushListener(true)">Start Listener</button>
+                        <button class="btn btn-rose" onclick="togglePushListener(false)">Stop Listener</button>
+                    </div>
+                </div>
+
+                <!-- Add User Form Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <span>👤</span> Single User Enrollment
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>User ID (Emp Code)</label>
+                            <input type="number" id="newUserId" class="form-control" value="1000">
+                        </div>
+                        <div class="form-group">
+                            <label>Privilege</label>
+                            <select id="newUserPrivilege" class="form-control">
+                                <option value="0">Normal User</option>
+                                <option value="1">Administrator</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Employee Full Name</label>
+                        <input type="text" id="newUserName" class="form-control" value="AKANKASH SHARMA" placeholder="e.g. AKANKASH SHARMA">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>RFID Card No</label>
+                            <input type="text" id="newCardNo" class="form-control" value="1000" placeholder="e.g. 1000">
+                        </div>
+                        <div class="form-group">
+                            <label>PIN Password</label>
+                            <input type="number" id="newUserPwd" class="form-control" value="1234">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Scope</label>
+                        <select id="userTargetScope" class="form-control">
+                            <option value="active" selected>🎯 Current Active Machine Only</option>
+                            <option value="all">🏢 ALL Facility Machines</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-purple" style="width: 100%; margin-top: 6px;" onclick="addUserToDevice()">➕ Push User to Machine</button>
+                </div>
+            </div>
+
+            <!-- Right Side: Diagnostics & Live Control -->
+            <div>
+                <div class="btn-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+                    <button class="btn btn-cyan" onclick="runAction('ping')">⚡ Port 5005 Ping</button>
+                    <button class="btn btn-primary" onclick="runAction('connect')">🔌 SDK Handshake</button>
+                    <button class="btn btn-purple" onclick="runAction('sysinfo')">📊 Machine Info</button>
+                    <button class="btn btn-purple" onclick="runAction('synctime')">🕒 Sync Machine Time</button>
+                    <button class="btn btn-emerald" onclick="runAction('logs')">📥 Download Logs</button>
+                    <button class="btn btn-amber" onclick="fetchUsers()">👥 List Device Users</button>
+                    <button class="btn btn-rose" onclick="unlockDoor()">🔓 Unlock Door Relay</button>
+                </div>
+
+                <!-- Stats summary -->
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-lbl">Device SN</div>
+                        <div class="stat-val" id="statSn" style="font-size: 18px; line-height: 1.5;">--</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-lbl">Enrolled Users</div>
+                        <div class="stat-val" id="statUsers">--</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-lbl">Fingerprints</div>
+                        <div class="stat-val" id="statFp">--</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-lbl">Attendance Logs</div>
+                        <div class="stat-val" id="statLogs">--</div>
+                    </div>
+                </div>
+
+                <!-- Console / JSON Output -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-header">
+                        <span>💻</span> Diagnostic Console Output
+                    </div>
+                    <div class="code-block" id="consoleOutput">Ready for Port 5005 diagnostic test...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Container -->
+        <div class="card">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('logs')">📋 Attendance Records & Live Push Logs</button>
+                <button class="tab-btn" onclick="switchTab('users')">👥 Enrolled Users List</button>
+                <button class="tab-btn" onclick="switchTab('csv')">📁 Bulk CSV User Import</button>
+                <button class="tab-btn" onclick="switchTab('devices')">🏢 Facility Devices (<span id="tabDevCount">1</span>)</button>
+            </div>
+
+            <!-- Tab 1: Attendance Logs -->
+            <div id="tab-logs" class="tab-content active">
+                <div class="toolbar" style="flex-wrap: wrap; gap: 12px; align-items: center;">
+                    <div style="font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+                        <span>Real-time punch records & automated machine sync.</span>
+                        <span id="liveStatusBadge" class="badge badge-fp" style="display:none; align-items: center; gap: 6px; padding: 4px 10px;">
+                            <span class="live-pulse"></span> <span id="liveBadgeTxt">Auto Polling</span>
+                        </span>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <!-- Auto Refresh Interval Dropdown -->
+                        <div style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+                            <label style="color: var(--text-secondary); font-weight: 600;">🔄 Auto-Refresh:</label>
+                            <select id="autoRefreshSelect" class="form-control" style="width: 135px; padding: 6px 10px; font-size: 12px;" onchange="handleAutoRefreshChange(this.value)">
+                                <option value="0" selected>OFF (Manual)</option>
+                                <option value="3">⚡ Every 3 sec</option>
+                                <option value="5">⚡ Every 5 sec</option>
+                                <option value="10">⏱ Every 10 sec</option>
+                                <option value="30">⏱ Every 30 sec</option>
+                            </select>
+                        </div>
+
+                        <!-- Live Push Toolbar Button -->
+                        <button class="btn btn-cyan" id="btnToolbarPush" style="padding: 6px 12px; font-size: 12px;" onclick="togglePushListenerFromToolbar()">
+                            📡 Start Live Push
+                        </button>
+
+                        <input type="text" id="logSearchInput" class="form-control" style="padding: 6px 12px; font-size: 12px; width: 160px;" placeholder="🔍 Search logs..." oninput="handleLogSearch()">
+                        <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="exportToCSV()">Export CSV</button>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto; max-height: 400px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Timestamp</th>
+                                <th>User ID / Card</th>
+                                <th>Terminal / Device</th>
+                                <th>Verification Type</th>
+                                <th>Mode / Sensor</th>
+                                <th>Source</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    No attendance records loaded yet. Click <strong>"Download Logs"</strong> or start <strong>"Port 5005 Listener"</strong>.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Toolbar -->
+                <div id="logsPaginationContainer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border); flex-wrap: wrap; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-secondary);">
+                        <span id="logPageInfo">Showing 0 of 0 records</span>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <label style="color: var(--text-muted);">Per page:</label>
+                            <select id="logPageSizeSelect" class="form-control" style="width: 75px; padding: 4px 8px; font-size: 12px;" onchange="changeLogPageSize(this.value)">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        <button class="btn" id="sortOrderBtn" style="padding: 4px 10px; font-size: 11px; background: rgba(255,255,255,0.08); border: 1px solid var(--card-border);" onclick="toggleLogSortOrder()">
+                            ⬇ Newest First
+                        </button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 6px;" id="logPaginationButtons">
+                        <button class="btn-page" onclick="goToLogPage(1)" id="btnLogFirst" title="First Page" disabled>⏮</button>
+                        <button class="btn-page" onclick="goToLogPage(currentLogPage - 1)" id="btnLogPrev" title="Previous Page" disabled>◀ Prev</button>
+                        <span style="font-size: 12px; color: var(--text-secondary); margin: 0 6px;" id="logPageNum">Page 1 of 1</span>
+                        <button class="btn-page" onclick="goToLogPage(currentLogPage + 1)" id="btnLogNext" title="Next Page" disabled>Next ▶</button>
+                        <button class="btn-page" onclick="goToLogPage(totalLogPages)" id="btnLogLast" title="Last Page" disabled>⏭</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Enrolled Users List -->
+            <div id="tab-users" class="tab-content">
+                <div class="toolbar">
+                    <div style="font-size: 13px; color: var(--text-secondary);">Enrolled users stored in machine internal database.</div>
+                    <button class="btn btn-amber" style="padding: 8px 14px; font-size: 12px;" onclick="fetchUsers()">Refresh Users List</button>
+                </div>
+
+                <div style="overflow-x: auto; max-height: 380px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Employee Name</th>
+                                <th>Privilege</th>
+                                <th>Credential Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    Click <strong>"List Device Users"</strong> to view users stored in the machine.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 3: CSV Import -->
+            <div id="tab-csv" class="tab-content">
+                <div class="toolbar" style="flex-wrap: wrap; gap: 12px; align-items: center;">
+                    <div style="font-size: 13px; color: var(--text-secondary);">Paste CSV data or select a CSV file to bulk import users into your biometric machine.</div>
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                        <label style="color: var(--text-secondary); font-weight: 600;">Target Scope:</label>
+                        <select id="csvTargetScope" class="form-control" style="width: auto; padding: 4px 8px; font-size: 12px;">
+                            <option value="active" selected>🎯 Active Machine Only</option>
+                            <option value="all">🏢 ALL Facility Machines</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>CSV Data Input (Header format auto-detected)</label>
+                    <textarea id="csvTextInput" class="form-control" style="height: 120px; font-family: 'JetBrains Mono';" placeholder="Company Name,Employee Code,Card No,Device Code,Employee First Name,Employee Last Name,Birth Date,Join Date,Employment Type,Confirmation Date,Location Name,Department Name,Designation Name,Grade Name,Gender
+HR OFFICE,1000,1000,1,AKANKASH SHARMA,,01/01/1900,01/01/1900,,01/01/1900,Chandigarh,HR DEPT,HR HEAD,,Female"></textarea>
+                </div>
+
+                <div class="form-row" style="margin-bottom: 16px;">
+                    <div>
+                        <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none;" onchange="handleFileSelect(event)">
+                        <button class="btn btn-cyan" onclick="document.getElementById('csvFileInput').click()">📂 Load CSV File</button>
+                    </div>
+                    <button class="btn btn-emerald" onclick="importCsvUsers()">🚀 Import Users to Biometric Machine</button>
+                </div>
+
+                <div id="csvParsePreview" style="margin-top: 14px;"></div>
+            </div>
+
+            <!-- Tab 4: Facility Devices Management -->
+            <div id="tab-devices" class="tab-content">
+                <div class="toolbar" style="flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+                    <div style="font-size: 13px; color: var(--text-secondary);">
+                        Manage and monitor all biometric machines connected in your facility network.
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-cyan" style="padding: 6px 12px; font-size: 12px;" onclick="pingAllFacilityDevices()">⚡ Ping All Devices</button>
+                        <button class="btn btn-purple" style="padding: 6px 12px; font-size: 12px;" onclick="syncTimeAllFacilityDevices()">🕒 Sync Time on All</button>
+                        <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="openAddDeviceModal()">➕ Add New Machine</button>
+                    </div>
+                </div>
+
+                <div id="facilityDevicesGrid" class="device-grid">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Device Modal -->
+    <div id="deviceModalOverlay" class="modal-overlay">
+        <div class="modal-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                <h3 id="modalTitle" style="font-size: 18px; font-weight: 800; color: var(--text-primary);">Add New Biometric Machine</h3>
+                <button onclick="closeDeviceModal()" style="background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+            <input type="hidden" id="modDevId" value="">
+            <div class="form-group">
+                <label>Machine Name / Label</label>
+                <input type="text" id="modDevName" class="form-control" placeholder="e.g. Main Entrance Gate">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>IP Address</label>
+                    <input type="text" id="modDevIp" class="form-control" placeholder="192.168.1.201">
+                </div>
+                <div class="form-group">
+                    <label>Port (Default 5005)</label>
+                    <input type="number" id="modDevPort" class="form-control" value="5005">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Comm Password</label>
+                    <input type="number" id="modDevPassword" class="form-control" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Machine ID Number</label>
+                    <input type="number" id="modDevMachineNo" class="form-control" value="1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Facility Location / Zone</label>
+                <input type="text" id="modDevLocation" class="form-control" placeholder="e.g. Building A - Ground Floor">
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                <button class="btn btn-cyan" style="padding: 8px 14px;" onclick="testPingModal()">⚡ Test Ping</button>
+                <button class="btn btn-rose" style="padding: 8px 14px;" onclick="closeDeviceModal()">Cancel</button>
+                <button class="btn btn-emerald" style="padding: 8px 14px;" onclick="saveDeviceModal()">Save Machine</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLogs = [];
+        let currentUsers = [];
+        let facilityDevices = [];
+        let activeDeviceId = null;
+        let eventSource = null;
+        let currentLogPage = 1;
+        let logPageSize = 10;
+        let logSortDescending = true; // Default: Decreasing order (newest/last log at top)
+        let logSearchQuery = '';
+        let totalLogPages = 1;
+
+        function getParams() {
+            return {
+                ip: document.getElementById('inpIp').value.trim(),
+                port: parseInt(document.getElementById('inpPort').value, 10) || 5005,
+                password: parseInt(document.getElementById('inpPassword').value, 10) || 0,
+                machineNo: parseInt(document.getElementById('inpMachineNo').value, 10) || 1
+            };
+        }
+
+        function logOutput(msg) {
+            const consoleEl = document.getElementById('consoleOutput');
+            if (typeof msg === 'object') {
+                consoleEl.textContent = JSON.stringify(msg, null, 2);
+            } else {
+                consoleEl.textContent = msg;
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            if (tabName === 'logs') {
+                if (tabBtns[0]) tabBtns[0].classList.add('active');
+                document.getElementById('tab-logs').classList.add('active');
+            } else if (tabName === 'users') {
+                if (tabBtns[1]) tabBtns[1].classList.add('active');
+                document.getElementById('tab-users').classList.add('active');
+            } else if (tabName === 'csv') {
+                if (tabBtns[2]) tabBtns[2].classList.add('active');
+                document.getElementById('tab-csv').classList.add('active');
+            } else if (tabName === 'devices') {
+                if (tabBtns[3]) tabBtns[3].classList.add('active');
+                document.getElementById('tab-devices').classList.add('active');
+                fetchFacilityDevices();
+            }
+        }
+
+        // Facility Device Registry Functions
+        async function fetchFacilityDevices() {
+            try {
+                const res = await fetch('/api/devices');
+                const data = await res.json();
+                if (data.status === 'success' && Array.isArray(data.devices)) {
+                    facilityDevices = data.devices;
+
+                    const countEl = document.getElementById('tabDevCount');
+                    if (countEl) countEl.textContent = facilityDevices.length;
+
+                    const selector = document.getElementById('deviceSelector');
+                    if (selector) {
+                        const currentSelectedVal = selector.value;
+                        selector.innerHTML = facilityDevices.map(d => 
+                            `<option value="${d.id}">${d.name} (${d.ip})</option>`
+                        ).join('');
+
+                        if (facilityDevices.some(d => d.id === currentSelectedVal)) {
+                            selector.value = currentSelectedVal;
+                            activeDeviceId = currentSelectedVal;
+                        } else if (facilityDevices.length > 0) {
+                            selector.value = facilityDevices[0].id;
+                            activeDeviceId = facilityDevices[0].id;
+                            loadDeviceIntoForm(facilityDevices[0]);
+                        }
+                    }
+
+                    renderFacilityDevicesGrid();
+                }
+            } catch (err) {
+                console.error('Failed to fetch facility devices:', err);
+            }
+        }
+
+        function loadDeviceIntoForm(dev) {
+            if (!dev) return;
+            document.getElementById('inpIp').value = dev.ip || '192.168.1.33';
+            document.getElementById('inpPort').value = dev.port || 5005;
+            document.getElementById('inpPassword').value = dev.password || 0;
+            document.getElementById('inpMachineNo').value = dev.machineNo || 1;
+        }
+
+        function onDeviceSelectChange(devId) {
+            activeDeviceId = devId;
+            const dev = facilityDevices.find(d => d.id === devId);
+            if (dev) {
+                loadDeviceIntoForm(dev);
+                logOutput(`Active machine switched to: ${dev.name} (${dev.ip}:${dev.port})`);
+                renderFacilityDevicesGrid();
+            }
+        }
+
+        function renderFacilityDevicesGrid() {
+            const grid = document.getElementById('facilityDevicesGrid');
+            if (!grid) return;
+
+            if (facilityDevices.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 40px; background: rgba(0,0,0,0.2); border-radius: 14px;">
+                        No biometric devices registered in facility. Click <strong>"Add New Machine"</strong> to get started.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = facilityDevices.map(dev => {
+                const isActive = dev.id === activeDeviceId;
+                const statusBadge = dev._online === true 
+                    ? `<span class="badge badge-online">⚡ ONLINE (${dev._latency || 0}ms)</span>`
+                    : dev._online === false 
+                    ? `<span class="badge badge-offline">❌ OFFLINE</span>`
+                    : `<span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-secondary);">STANDBY</span>`;
+
+                return `
+                    <div class="device-card ${isActive ? 'active-device' : ''}">
+                        <div class="device-card-header">
+                            <div>
+                                <div class="device-title">${dev.name} ${isActive ? '<span style="font-size:11px; color:var(--accent-cyan); margin-left:6px;">(ACTIVE)</span>' : ''}</div>
+                                <div class="device-location">📍 ${dev.location || 'Unassigned Zone'}</div>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="device-meta">
+                            <div>IP: <strong>${dev.ip}</strong></div>
+                            <div>Port: <strong>${dev.port}</strong></div>
+                            <div>Machine ID: <strong>#${dev.machineNo}</strong></div>
+                            <div>Password: <strong>${dev.password}</strong></div>
+                        </div>
+
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px;">
+                            ${!isActive ? `<button class="btn btn-cyan" style="padding: 5px 10px; font-size: 11px;" onclick="onDeviceSelectChange('${dev.id}')">🎯 Select</button>` : ''}
+                            <button class="btn btn-primary" style="padding: 5px 10px; font-size: 11px;" onclick="pingSingleDevice('${dev.id}')">⚡ Ping</button>
+                            <button class="btn btn-purple" style="padding: 5px 10px; font-size: 11px;" onclick="sysinfoSingleDevice('${dev.id}')">📊 Info</button>
+                            <button class="btn btn-purple" style="padding: 5px 10px; font-size: 11px;" onclick="syncTimeSingleDevice('${dev.id}')">🕒 Sync Time</button>
+                            <button class="btn btn-rose" style="padding: 5px 10px; font-size: 11px;" onclick="unlockDoorSingleDevice('${dev.id}')">🔓 Unlock</button>
+                            <button class="btn" style="padding: 5px 10px; font-size: 11px; background: rgba(255,255,255,0.08);" onclick="openEditDeviceModal('${dev.id}')">✏️ Edit</button>
+                            <button class="btn btn-rose" style="padding: 5px 8px; font-size: 11px;" onclick="deleteFacilityDevice('${dev.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Device Modal Operations
+        function openAddDeviceModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Biometric Machine';
+            document.getElementById('modDevId').value = '';
+            document.getElementById('modDevName').value = '';
+            document.getElementById('modDevIp').value = '192.168.1.202';
+            document.getElementById('modDevPort').value = 5005;
+            document.getElementById('modDevPassword').value = 0;
+            document.getElementById('modDevMachineNo').value = facilityDevices.length + 1;
+            document.getElementById('modDevLocation').value = 'Building A - Zone';
+
+            document.getElementById('deviceModalOverlay').classList.add('open');
+        }
+
+        function openEditDeviceModal(devId) {
+            const dev = facilityDevices.find(d => d.id === devId);
+            if (!dev) return;
+
+            document.getElementById('modalTitle').textContent = `Edit Machine: ${dev.name}`;
+            document.getElementById('modDevId').value = dev.id;
+            document.getElementById('modDevName').value = dev.name;
+            document.getElementById('modDevIp').value = dev.ip;
+            document.getElementById('modDevPort').value = dev.port;
+            document.getElementById('modDevPassword').value = dev.password;
+            document.getElementById('modDevMachineNo').value = dev.machineNo;
+            document.getElementById('modDevLocation').value = dev.location || '';
+
+            document.getElementById('deviceModalOverlay').classList.add('open');
+        }
+
+        function closeDeviceModal() {
+            document.getElementById('deviceModalOverlay').classList.remove('open');
+        }
+
+        async function testPingModal() {
+            const ip = document.getElementById('modDevIp').value.trim();
+            const port = parseInt(document.getElementById('modDevPort').value, 10) || 5005;
+            logOutput(`Testing ping for modal machine target ${ip}:${port}...`);
+
+            try {
+                const res = await fetch('/api/ping', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip, port })
+                });
+                const data = await res.json();
+                logOutput(data);
+                if (data.status === 'success') {
+                    alert(`✅ SUCCESS: Machine at ${ip}:${port} is reachble (${data.latency_ms}ms)!`);
+                } else {
+                    alert(`❌ FAILED: ${data.message || 'Connection failed.'}`);
+                }
+            } catch (err) {
+                alert(`Error: ${err.message}`);
+            }
+        }
+
+        async function saveDeviceModal() {
+            const id = document.getElementById('modDevId').value;
+            const name = document.getElementById('modDevName').value.trim();
+            const ip = document.getElementById('modDevIp').value.trim();
+            const port = parseInt(document.getElementById('modDevPort').value, 10) || 5005;
+            const password = parseInt(document.getElementById('modDevPassword').value, 10) || 0;
+            const machineNo = parseInt(document.getElementById('modDevMachineNo').value, 10) || 1;
+            const location = document.getElementById('modDevLocation').value.trim();
+
+            if (!name || !ip) {
+                alert('Please provide both Machine Name and IP Address.');
+                return;
+            }
+
+            const endpoint = id ? '/api/devices/update' : '/api/devices/add';
+            const payload = id ? { id, name, ip, port, password, machineNo, location } : { name, ip, port, password, machineNo, location };
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                logOutput(data);
+
+                if (data.status === 'success') {
+                    closeDeviceModal();
+                    await fetchFacilityDevices();
+                } else {
+                    alert(data.message || 'Save failed.');
+                }
+            } catch (err) {
+                alert(`Error saving device: ${err.message}`);
+            }
+        }
+
+        async function deleteFacilityDevice(devId) {
+            const dev = facilityDevices.find(d => d.id === devId);
+            if (!confirm(`Are you sure you want to remove "${dev ? dev.name : 'Device'}" from your facility registry?`)) return;
+
+            try {
+                const res = await fetch('/api/devices/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: devId })
+                });
+                const data = await res.json();
+                logOutput(data);
+
+                if (data.status === 'success') {
+                    await fetchFacilityDevices();
+                }
+            } catch (err) {
+                alert(`Delete failed: ${err.message}`);
+            }
+        }
+
+        // Multi-Device Diagnostics & Facility Operations
+        async function pingSingleDevice(devId) {
+            const dev = facilityDevices.find(d => d.id === devId);
+            if (!dev) return;
+
+            logOutput(`Pinging facility device "${dev.name}" (${dev.ip}:${dev.port})...`);
+            try {
+                const res = await fetch('/api/ping', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip: dev.ip, port: dev.port })
+                });
+                const data = await res.json();
+                logOutput(data);
+                dev._online = (data.status === 'success');
+                dev._latency = data.latency_ms;
+                renderFacilityDevicesGrid();
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        async function sysinfoSingleDevice(devId) {
+            const dev = facilityDevices.find(d => d.id === devId);
+            if (!dev) return;
+
+            logOutput(`Fetching SysInfo for device "${dev.name}" (${dev.ip})...`);
+            try {
+                const res = await fetch('/api/sysinfo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip: dev.ip, port: dev.port, password: dev.password, machineNo: dev.machineNo })
+                });
+                const data = await res.json();
+                logOutput(data);
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        async function syncTimeSingleDevice(devId) {
+            const dev = facilityDevices.find(d => d.id === devId);
+            if (!dev) return;
+
+            logOutput(`Syncing clock on device "${dev.name}" (${dev.ip})...`);
+            try {
+                const res = await fetch('/api/synctime', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip: dev.ip, port: dev.port, password: dev.password, machineNo: dev.machineNo })
+                });
+                const data = await res.json();
+                logOutput(data);
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        async function unlockDoorSingleDevice(devId) {
+            const dev = facilityDevices.find(d => d.id === devId);
+            if (!dev) return;
+
+            logOutput(`Unlocking door relay on device "${dev.name}" (${dev.ip})...`);
+            try {
+                const res = await fetch('/api/unlockdoor', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip: dev.ip, port: dev.port, password: dev.password, machineNo: dev.machineNo, delaySec: 5 })
+                });
+                const data = await res.json();
+                logOutput(data);
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        async function pingAllFacilityDevices() {
+            logOutput('Executing concurrent ping test across all facility machines...');
+            try {
+                const res = await fetch('/api/devices/ping-all', { method: 'POST' });
+                const data = await res.json();
+                logOutput(data);
+
+                if (data.status === 'success' && Array.isArray(data.devices)) {
+                    data.devices.forEach(resDev => {
+                        const dev = facilityDevices.find(d => d.id === resDev.deviceId);
+                        if (dev) {
+                            dev._online = resDev.online;
+                            dev._latency = resDev.result ? resDev.result.latency_ms : 0;
+                        }
+                    });
+                    renderFacilityDevicesGrid();
+                    showLivePunchToast(`Ping completed: ${data.onlineCount} Online, ${data.offlineCount} Offline`, '⚡ FACILITY DEVICE DIAGNOSTIC');
+                }
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        async function syncTimeAllFacilityDevices() {
+            logOutput('Broadcasting clock sync command to all facility machines...');
+            try {
+                const res = await fetch('/api/devices/synctime-all', { method: 'POST' });
+                const data = await res.json();
+                logOutput(data);
+                if (data.status === 'success') {
+                    showLivePunchToast(`Clock sync successful on ${data.successCount} of ${data.total} facility devices`, '🕒 FACILITY TIME SYNC');
+                }
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        function toggleLogSortOrder() {
+            logSortDescending = !logSortDescending;
+            const btn = document.getElementById('sortOrderBtn');
+            if (btn) {
+                btn.textContent = logSortDescending ? '⬇ Newest First' : '⬆ Oldest First';
+            }
+            currentLogPage = 1;
+            renderLogs(currentLogs);
+        }
+
+        function handleLogSearch() {
+            const input = document.getElementById('logSearchInput');
+            logSearchQuery = input ? input.value.trim().toLowerCase() : '';
+            currentLogPage = 1;
+            renderLogs(currentLogs);
+        }
+
+        function changeLogPageSize(size) {
+            logPageSize = parseInt(size, 10) || 10;
+            currentLogPage = 1;
+            renderLogs(currentLogs);
+        }
+
+        function goToLogPage(page) {
+            if (page < 1 || page > totalLogPages) return;
+            currentLogPage = page;
+            renderLogs(currentLogs);
+        }
+
+        function getProcessedLogs(logs) {
+            if (!logs || !Array.isArray(logs)) return [];
+
+            let processed = logs.map((item, originalIdx) => ({ ...item, _rawIdx: originalIdx }));
+
+            if (logSortDescending) {
+                processed.sort((a, b) => {
+                    if (a.timestamp && b.timestamp) {
+                        const dA = new Date(a.timestamp);
+                        const dB = new Date(b.timestamp);
+                        if (!isNaN(dA) && !isNaN(dB) && dA.getTime() !== dB.getTime()) {
+                            return dB.getTime() - dA.getTime();
+                        }
+                    }
+                    return b._rawIdx - a._rawIdx;
+                });
+            } else {
+                processed.sort((a, b) => {
+                    if (a.timestamp && b.timestamp) {
+                        const dA = new Date(a.timestamp);
+                        const dB = new Date(b.timestamp);
+                        if (!isNaN(dA) && !isNaN(dB) && dA.getTime() !== dB.getTime()) {
+                            return dA.getTime() - dB.getTime();
+                        }
+                    }
+                    return a._rawIdx - b._rawIdx;
+                });
+            }
+
+            if (logSearchQuery) {
+                const q = logSearchQuery;
+                processed = processed.filter(item => {
+                    const userId = String(item.user_id || '').toLowerCase();
+                    const devId = String(item.device_id || item.machineName || '').toLowerCase();
+                    const verify = String(item.verify_type || '').toLowerCase();
+                    const ts = String(item.timestamp || '').toLowerCase();
+                    const remote = String(item.remote || item.location || '').toLowerCase();
+                    return userId.includes(q) || devId.includes(q) || verify.includes(q) || ts.includes(q) || remote.includes(q);
+                });
+            }
+
+            return processed;
+        }
+
+        async function runAction(action) {
+            logOutput(`Executing ${action} against active device...`);
+            try {
+                const res = await fetch(`/api/${action}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(getParams())
+                });
+                const data = await res.json();
+                logOutput(data);
+
+                if (action === 'sysinfo' && data.status === 'success') {
+                    document.getElementById('statSn').textContent = data.serial_number || 'M50-DEV';
+                    document.getElementById('statUsers').textContent = data.user_count || 0;
+                    document.getElementById('statFp').textContent = data.fingerprint_count || 0;
+                    document.getElementById('statLogs').textContent = data.attendance_log_count || 0;
+                }
+
+                if (action === 'logs' && data.status === 'success' && Array.isArray(data.logs)) {
+                    currentLogs = data.logs;
+                    currentLogPage = 1;
+                    renderLogs(currentLogs);
+                    switchTab('logs');
+                    const statLogsEl = document.getElementById('statLogs');
+                    if (statLogsEl) statLogsEl.textContent = currentLogs.length;
+                }
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        async function fetchUsers() {
+            logOutput('Fetching enrolled users list from active machine via SDK...');
+            try {
+                const res = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(getParams())
+                });
+                const data = await res.json();
+                logOutput(data);
+
+                if (data.status === 'success' && Array.isArray(data.users)) {
+                    currentUsers = data.users;
+                    renderUsers(currentUsers);
+                    switchTab('users');
+                    const statUsersEl = document.getElementById('statUsers');
+                    if (statUsersEl) statUsersEl.textContent = currentUsers.length;
+                }
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        async function addUserToDevice() {
+            const scope = document.getElementById('userTargetScope').value;
+            const params = getParams();
+            const userObj = {
+                userId: parseInt(document.getElementById('newUserId').value, 10),
+                name: document.getElementById('newUserName').value,
+                cardNo: document.getElementById('newCardNo').value,
+                userPassword: parseInt(document.getElementById('newUserPwd').value, 10),
+                privilege: parseInt(document.getElementById('newUserPrivilege').value, 10)
+            };
+
+            if (scope === 'all') {
+                logOutput(`Broadcasting User #${userObj.userId} (${userObj.name}) to ALL facility machines...`);
+                try {
+                    const res = await fetch('/api/devices/batch-adduser-all', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ users: [userObj] })
+                    });
+                    const data = await res.json();
+                    logOutput(data);
+                    if (data.status === 'success') {
+                        alert(`User ${userObj.name} deployed across ${data.deviceCount} facility devices!`);
+                    }
+                } catch (err) {
+                    logOutput({ status: 'error', message: err.message });
+                }
+            } else {
+                logOutput(`Adding User #${userObj.userId} (${userObj.name}) to active machine...`);
+                try {
+                    const res = await fetch('/api/adduser', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ...params, ...userObj })
+                    });
+                    const data = await res.json();
+                    logOutput(data);
+
+                    if (data.status === 'success') {
+                        alert(`User ${userObj.name} (ID: ${userObj.userId}) added successfully!`);
+                        fetchUsers();
+                    }
+                } catch (err) {
+                    logOutput({ status: 'error', message: err.message });
+                }
+            }
+        }
+
+        function handleFileSelect(evt) {
+            const file = evt.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('csvTextInput').value = e.target.result;
+            };
+            reader.readAsText(file);
+        }
+
+        async function importCsvUsers() {
+            const scope = document.getElementById('csvTargetScope').value;
+            const csvText = document.getElementById('csvTextInput').value.trim();
+            if (!csvText) {
+                alert('Please enter or load CSV data first.');
+                return;
+            }
+
+            const lines = csvText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            if (lines.length < 2) {
+                alert('CSV must contain a header line and at least one user data row.');
+                return;
+            }
+
+            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+            const empCodeIdx = headers.findIndex(h => h.toLowerCase().includes('employee code') || h.toLowerCase().includes('emp code') || h.toLowerCase() === 'user_id');
+            const firstNameIdx = headers.findIndex(h => h.toLowerCase().includes('first name') || h.toLowerCase().includes('name'));
+            const lastNameIdx = headers.findIndex(h => h.toLowerCase().includes('last name'));
+            const cardNoIdx = headers.findIndex(h => h.toLowerCase().includes('card'));
+
+            const users = [];
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+                if (cols.length < 2) continue;
+
+                const code = cols[empCodeIdx >= 0 ? empCodeIdx : 1] || (1000 + i);
+                const firstName = cols[firstNameIdx >= 0 ? firstNameIdx : 4] || 'Emp';
+                const lastName = lastNameIdx >= 0 ? cols[lastNameIdx] : '';
+                const fullName = (firstName + ' ' + lastName).trim();
+                const card = cols[cardNoIdx >= 0 ? cardNoIdx : 2] || '0';
+
+                users.push({
+                    userId: parseInt(code, 10),
+                    name: fullName,
+                    cardNo: card,
+                    userPassword: 1234,
+                    privilege: 0
+                });
+            }
+
+            if (scope === 'all') {
+                logOutput(`Batch importing ${users.length} users across ALL facility machines...`);
+                try {
+                    const res = await fetch('/api/devices/batch-adduser-all', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ users })
+                    });
+                    const data = await res.json();
+                    logOutput(data);
+                    if (data.status === 'success') {
+                        alert(`Successfully imported ${users.length} users to ${data.deviceCount} facility machines!`);
+                    }
+                } catch (err) {
+                    logOutput({ status: 'error', message: err.message });
+                }
+            } else {
+                logOutput(`Batch importing ${users.length} users to active machine...`);
+                try {
+                    const res = await fetch('/api/batch-adduser', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ...getParams(), users })
+                    });
+                    const data = await res.json();
+                    logOutput(data);
+
+                    if (data.status === 'success') {
+                        alert(`Successfully imported ${data.successCount} of ${data.total} users into machine!`);
+                        fetchUsers();
+                    } else {
+                        alert(`Import finished: ${data.successCount || 0} succeeded, ${data.failedCount || data.total} failed.`);
+                    }
+                } catch (err) {
+                    logOutput({ status: 'error', message: err.message });
+                }
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm(`Are you sure you want to delete User ID #${userId} from active machine?`)) return;
+
+            logOutput(`Deleting User #${userId} from active machine...`);
+            try {
+                const res = await fetch('/api/deleteuser', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...getParams(), userId })
+                });
+                const data = await res.json();
+                logOutput(data);
+
+                if (data.status === 'success') {
+                    fetchUsers();
+                }
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        async function unlockDoor() {
+            logOutput('Sending door unlock relay signal to active machine...');
+            try {
+                const res = await fetch('/api/unlockdoor', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...getParams(), delaySec: 5 })
+                });
+                const data = await res.json();
+                logOutput(data);
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        function renderLogs(logs) {
+            const tbody = document.getElementById('logsTableBody');
+            const pageInfo = document.getElementById('logPageInfo');
+            const pageNumText = document.getElementById('logPageNum');
+            const btnFirst = document.getElementById('btnLogFirst');
+            const btnPrev = document.getElementById('btnLogPrev');
+            const btnNext = document.getElementById('btnLogNext');
+            const btnLast = document.getElementById('btnLogLast');
+
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--text-muted); padding: 30px;">No attendance records loaded yet. Click <strong>"Download Logs"</strong> or start <strong>"Port 5005 Listener"</strong>.</td></tr>`;
+                if (pageInfo) pageInfo.textContent = 'Showing 0 of 0 records';
+                if (pageNumText) pageNumText.textContent = 'Page 1 of 1';
+                totalLogPages = 1;
+                if (btnFirst) btnFirst.disabled = true;
+                if (btnPrev) btnPrev.disabled = true;
+                if (btnNext) btnNext.disabled = true;
+                if (btnLast) btnLast.disabled = true;
+                return;
+            }
+
+            const processed = getProcessedLogs(logs);
+            const totalRecords = processed.length;
+            totalLogPages = Math.ceil(totalRecords / logPageSize) || 1;
+
+            if (currentLogPage > totalLogPages) currentLogPage = totalLogPages;
+            if (currentLogPage < 1) currentLogPage = 1;
+
+            const startIndex = (currentLogPage - 1) * logPageSize;
+            const endIndex = Math.min(startIndex + logPageSize, totalRecords);
+            const pageSlice = processed.slice(startIndex, endIndex);
+
+            if (totalRecords === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--text-muted); padding: 30px;">No logs match search query "${logSearchQuery}".</td></tr>`;
+            } else {
+                tbody.innerHTML = pageSlice.map((item, idx) => {
+                    const rowNumber = startIndex + idx + 1;
+                    const badgeClass = item.verify_type === 'Fingerprint' ? 'badge-fp' : 
+                                       item.verify_type === 'Face' ? 'badge-face' : 
+                                       item.verify_type === 'Card' ? 'badge-card' : 'badge-pwd';
+                    const isPush = item.isLive || item.verify_type === 'Realtime Push';
+
+                    const devLabel = item.machineName 
+                        ? `<strong style="color:var(--accent-cyan);">${item.machineName}</strong> (${item.ip || item.remote})`
+                        : (isPush ? 'Port ' + item.port : 'Machine #' + (item.device_id || 1));
+
+                    return `
+                        <tr style="${isPush ? 'background: rgba(6, 182, 212, 0.08);' : ''}">
+                            <td style="font-weight: 600; color: var(--text-secondary);">${rowNumber}</td>
+                            <td style="font-family: 'JetBrains Mono';">${item.timestamp}</td>
+                            <td style="font-weight: 700;">${isPush ? 'PUSH: ' + (item.remote || item.user_id) : 'User #' + item.user_id}</td>
+                            <td>${devLabel}</td>
+                            <td><span class="badge ${badgeClass}">${item.verify_type || 'Verified'}</span></td>
+                            <td>${isPush ? (item.byteCount ? item.byteCount + ' bytes' : 'Realtime') : 'Sensor ' + (item.sensor_no || 0)}</td>
+                            <td><span style="color: ${isPush ? 'var(--accent-emerald)' : 'var(--accent-cyan)'}; font-weight: 600;">${isPush ? 'Live Packet' : 'SDK Direct'}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (pageInfo) {
+                pageInfo.textContent = totalRecords > 0 
+                    ? `Showing ${startIndex + 1}–${endIndex} of ${totalRecords} records${logSearchQuery ? ' (filtered)' : ''}`
+                    : 'Showing 0 of 0 records';
+            }
+
+            if (pageNumText) {
+                pageNumText.textContent = `Page ${currentLogPage} of ${totalLogPages}`;
+            }
+
+            if (btnFirst) btnFirst.disabled = (currentLogPage === 1);
+            if (btnPrev) btnPrev.disabled = (currentLogPage === 1);
+            if (btnNext) btnNext.disabled = (currentLogPage === totalLogPages);
+            if (btnLast) btnLast.disabled = (currentLogPage === totalLogPages);
+        }
+
+        function renderUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            if (!users || users.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 30px;">No enrolled users found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td style="font-weight: 700;">User #${u.user_id}</td>
+                    <td style="font-weight: 600; color: var(--accent-cyan);">${u.name}</td>
+                    <td><span class="badge ${u.privilege === 1 ? 'badge-rose' : 'badge-fp'}">${u.privilege_title}</span></td>
+                    <td>${u.credential_type}</td>
+                    <td><span style="color: var(--accent-emerald);">Active</span></td>
+                    <td>
+                        <button class="btn btn-rose" style="padding: 4px 10px; font-size: 11px;" onclick="deleteUser(${u.user_id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        let autoRefreshTimer = null;
+        let autoRefreshIntervalSec = 0;
+
+        function showLivePunchToast(message, title = 'LIVE PUNCH RECEIVED') {
+            let toastEl = document.getElementById('livePunchToast');
+            if (!toastEl) {
+                toastEl = document.createElement('div');
+                toastEl.id = 'livePunchToast';
+                document.body.appendChild(toastEl);
+            }
+
+            toastEl.innerHTML = `
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(6, 182, 212, 0.2); display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--accent-cyan);">⚡</div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 800; color: var(--accent-cyan); letter-spacing: 0.5px;">${title}</div>
+                    <div style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-top: 2px;">${message}</div>
+                </div>
+            `;
+
+            toastEl.classList.add('show');
+            setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 4500);
+        }
+
+        function handleAutoRefreshChange(valSec) {
+            autoRefreshIntervalSec = parseInt(valSec, 10) || 0;
+            if (autoRefreshTimer) {
+                clearInterval(autoRefreshTimer);
+                autoRefreshTimer = null;
+            }
+
+            const badge = document.getElementById('liveStatusBadge');
+            const badgeTxt = document.getElementById('liveBadgeTxt');
+
+            if (autoRefreshIntervalSec > 0) {
+                if (badge) badge.style.display = 'inline-flex';
+                if (badgeTxt) badgeTxt.textContent = `Auto-Polling (${autoRefreshIntervalSec}s)`;
+
+                fetchLogsSilent();
+
+                autoRefreshTimer = setInterval(() => {
+                    fetchLogsSilent();
+                }, autoRefreshIntervalSec * 1000);
+            } else {
+                if (badge) badge.style.display = 'none';
+            }
+        }
+
+        async function fetchLogsSilent() {
+            try {
+                const res = await fetch('/api/logs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(getParams())
+                });
+                const data = await res.json();
+                if (data.status === 'success' && Array.isArray(data.logs)) {
+                    const prevCount = currentLogs.length;
+                    currentLogs = data.logs;
+                    renderLogs(currentLogs);
+
+                    const statLogsEl = document.getElementById('statLogs');
+                    if (statLogsEl) statLogsEl.textContent = currentLogs.length;
+
+                    if (prevCount > 0 && currentLogs.length > prevCount) {
+                        const newCount = currentLogs.length - prevCount;
+                        const latestLog = currentLogs[currentLogs.length - 1];
+                        showLivePunchToast(
+                            `User #${latestLog ? latestLog.user_id : 'ID'} punch captured (${latestLog ? latestLog.verify_type : 'Verified'})`,
+                            `⚡ ${newCount} NEW PUNCH RECORD(S)`
+                        );
+                    }
+                }
+            } catch (err) {
+                console.warn('Auto-refresh silent fetch failed:', err);
+            }
+        }
+
+        async function togglePushListenerFromToolbar() {
+            const dot = document.getElementById('listenerDot');
+            const isRunning = dot && dot.classList.contains('active');
+            await togglePushListener(!isRunning);
+        }
+
+        function updateToolbarPushBtnState() {
+            const dot = document.getElementById('listenerDot');
+            const btn = document.getElementById('btnToolbarPush');
+            if (btn && dot) {
+                if (dot.classList.contains('active')) {
+                    btn.textContent = '⏹ Stop Live Push';
+                    btn.className = 'btn btn-rose';
+                    btn.style.padding = '6px 12px';
+                    btn.style.fontSize = '12px';
+                } else {
+                    btn.textContent = '📡 Start Live Push';
+                    btn.className = 'btn btn-cyan';
+                    btn.style.padding = '6px 12px';
+                    btn.style.fontSize = '12px';
+                }
+            }
+        }
+
+        async function togglePushListener(start) {
+            const port = parseInt(document.getElementById('inpPort').value, 10);
+            const endpoint = start ? '/api/listener/start' : '/api/listener/stop';
+            
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ port })
+                });
+                const data = await res.json();
+                logOutput(data);
+
+                const dot = document.getElementById('listenerDot');
+                const txt = document.getElementById('listenerStatusTxt');
+
+                if (start && data.status === 'started') {
+                    dot.className = 'dot active';
+                    txt.textContent = `Port ${port} Listener ACTIVE`;
+                    connectSSE();
+                } else if (!start) {
+                    dot.className = 'dot';
+                    txt.textContent = `Port ${port} Server Stopped`;
+                    if (eventSource) eventSource.close();
+                }
+                updateToolbarPushBtnState();
+            } catch (err) {
+                logOutput({ status: 'error', message: err.message });
+            }
+        }
+
+        function connectSSE() {
+            if (eventSource) eventSource.close();
+            eventSource = new EventSource('/api/events');
+
+            eventSource.onmessage = (e) => {
+                const pushData = JSON.parse(e.data);
+                logOutput({ event: 'LIVE_PUSH_PACKET', data: pushData });
+
+                const liveLogItem = {
+                    isLive: true,
+                    timestamp: pushData.timestamp || new Date().toLocaleString(),
+                    user_id: pushData.remote || 'PUSH',
+                    remote: pushData.remote,
+                    ip: pushData.ip,
+                    machineName: pushData.machineName,
+                    location: pushData.location,
+                    device_id: pushData.machineNo || 1,
+                    port: pushData.port,
+                    verify_type: 'Realtime Push',
+                    byteCount: pushData.byteCount,
+                    sensor_no: 0
+                };
+
+                currentLogs.unshift(liveLogItem);
+
+                const statLogsEl = document.getElementById('statLogs');
+                if (statLogsEl && !isNaN(parseInt(statLogsEl.textContent))) {
+                    statLogsEl.textContent = parseInt(statLogsEl.textContent) + 1;
+                }
+
+                renderLogs(currentLogs);
+
+                showLivePunchToast(
+                    `Received ${pushData.byteCount} bytes packet from ${pushData.machineName || pushData.remote} (${pushData.location || ''})`,
+                    '📡 REALTIME PORT 5005 PUSH'
+                );
+            };
+        }
+
+        function exportToCSV() {
+            if (currentLogs.length === 0) {
+                alert('No logs available to export.');
+                return;
+            }
+
+            const exportData = getProcessedLogs(currentLogs);
+
+            let csv = 'Device_Name,Location,Device_IP,User_ID,Timestamp,Verify_Type,Sensor_No\n';
+            exportData.forEach(l => {
+                csv += `"${l.machineName || 'Device-' + (l.device_id || 1)}","${l.location || ''}","${l.ip || l.remote || ''}",${l.user_id},"${l.timestamp}","${l.verify_type || 'Verified'}",${l.sensor_no || 0}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Facility_Biometric_Logs_${Date.now()}.csv`;
+            a.click();
+        }
+
+        async function checkListenerStatus() {
+            try {
+                const res = await fetch('/api/listener/status');
+                const data = await res.json();
+                const dot = document.getElementById('listenerDot');
+                const txt = document.getElementById('listenerStatusTxt');
+
+                if (data.active) {
+                    if (dot) dot.className = 'dot active';
+                    if (txt) txt.textContent = `Port ${data.port} Listener ACTIVE`;
+                    connectSSE();
+                } else {
+                    if (dot) dot.className = 'dot';
+                    if (txt) txt.textContent = `Port ${data.port || 5005} Push Server Inactive`;
+                }
+                updateToolbarPushBtnState();
+            } catch (e) {
+                console.warn('Could not query listener status:', e);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchFacilityDevices();
+            checkListenerStatus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "m50-web-tester",
+  "version": "1.0.0",
+  "description": "M50 Biometric SDK Tester and Port 5005 Live Listener Web Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

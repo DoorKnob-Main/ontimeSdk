@@ -1,0 +1,12 @@
+[
+  {
+    "id": "dev_1",
+    "name": "M50 Biometric Machine (S-FB6K)",
+    "ip": "192.168.1.33",
+    "port": 5005,
+    "password": 0,
+    "machineNo": 1,
+    "location": "Facility Main Gate",
+    "enabled": true
+  }
+]
